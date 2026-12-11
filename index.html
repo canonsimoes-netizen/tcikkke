@@ -1447,7 +1447,10 @@
                 '<div class="ticket-modal-header">' +
                     '<div class="ticket-modal-header-left">' +
                         '<div class="ticket-modal-id">' + t.id + ' <span class="pill" style="color: ' + currentStatus.color + '; background: ' + currentStatus.color + '1a; border-color: ' + currentStatus.color + '40;"><span class="pill-dot" style="background: ' + currentStatus.color + ';"></span>' + currentStatus.name + '</span></div>' +
-                        '<div class="ticket-modal-date">Criado em ' + formatDate(t.data) + '</div>' +
+                        '<div class="ticket-modal-date" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                            '<span>Data de receção</span>' +
+                            '<input type="date" id="ticketDateInput" value="' + (t.data || '') + '" onchange="onDateEdit(\'' + t.id + '\', this.value)" style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;color-scheme:dark;">' +
+                        '</div>' +
                     '</div>' +
                     '<button class="ticket-modal-close" onclick="closeTicketDetail()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
                 '</div>' +
@@ -1523,6 +1526,20 @@
                 if (supabaseConnected) {
                     supabaseUpsert(t).catch(function(e) { console.warn('Sync falhou:', e.message); });
                 }
+            }
+        }
+
+        function onDateEdit(id, value) {
+            const t = tickets.find(function(x) { return x.id === id; });
+            if (!t) return;
+            const newDate = (value || '').trim();
+            if (t.data === newDate) return;
+            t.data = newDate;
+            saveToStorage();
+            showSaveIndicator();
+            renderTicketsTable();
+            if (supabaseConnected) {
+                supabaseUpsert(t).catch(function(e) { console.warn('Sync falhou:', e.message); });
             }
         }
 
